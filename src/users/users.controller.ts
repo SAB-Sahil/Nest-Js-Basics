@@ -7,9 +7,13 @@ import {
   Patch,
   Post,
   Query,
+  ParseIntPipe,
+  ValidationPipe
 } from '@nestjs/common';
 
 import { UsersService } from './users.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 @Controller('users')
 export class UsersController {
@@ -38,21 +42,17 @@ export class UsersController {
 
   //  GET  /users/:id
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param('id', ParseIntPipe) id: number) {
     // return this.usersService.findOne(Number(id));
     // OR
-    return this.usersService.findOne(+id);
+    return this.usersService.findOne(id);
   }
 
   //  POST /users
   @Post()
   createUser(
-    @Body()
-    user: {
-      name: string;
-      email: string;
-      role: 'INTERN' | 'ADMIN' | 'USER' | 'ENGINEER';
-    },
+    @Body(ValidationPipe)
+    user: CreateUserDto,
   ) {
     return this.usersService.createUser(user);
   }
@@ -60,20 +60,16 @@ export class UsersController {
   //  PATCH  /users/:id
   @Patch(':id')
   updateUser(
-    @Param('id') id: string,
-    @Body()
-    userUpdate: {
-      name?: string;
-      email?: string;
-      role?: 'INTERN' | 'ADMIN' | 'USER' | 'ENGINEER';
-    },
+    @Param('id', ParseIntPipe) id: number,
+    @Body(ValidationPipe)
+    userUpdate: UpdateUserDto,
   ) {
-    return this.usersService.updateUser(+id, userUpdate);
+    return this.usersService.updateUser(id, userUpdate);
   }
 
   //   DELETE /users/:id
   @Delete(':id')
-  deleteUser(@Param('id') id: string) {
-    return this.usersService.deleteUser(+id);
+  deleteUser(@Param('id', ParseIntPipe) id: number) {
+    return this.usersService.deleteUser(id);
   }
 }

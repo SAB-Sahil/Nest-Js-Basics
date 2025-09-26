@@ -1,4 +1,7 @@
 import { Injectable } from '@nestjs/common';
+import { CreateUserDto } from './dto/create-user.dto';
+import { UpdateUserDto } from './dto/update-user.dto';
+import { NotFoundException } from '@nestjs/common';
 
 @Injectable()
 export class UsersService {
@@ -37,21 +40,25 @@ export class UsersService {
 
   findAll(role?: 'INTERN' | 'ADMIN' | 'USER' | 'ENGINEER') {
     if (role) {
-      return this.users.filter((user) => user.role === role);
+      const rolesArray =  this.users.filter((user) => user.role === role);
+
+      if(rolesArray.length === 0){
+        throw new NotFoundException(`No users with role ${role} found`);
+      }
+      return rolesArray;
     }
     return this.users;
   }
 
   findOne(id: Number) {
     const user = this.users.find((user) => user.id === id);
+    if(!user){
+      throw new NotFoundException(`User with id ${id} not found`);
+    }
     return user;
   }
 
-  createUser(user: {
-    name: string;
-    email: string;
-    role: 'INTERN' | 'ADMIN' | 'USER' | 'ENGINEER';
-  }) {
+  createUser(user: CreateUserDto) {
     const userByHighestId = [...this.users].sort(
       (a, b) => Number(b.id) - Number(a.id),
     );
@@ -64,14 +71,7 @@ export class UsersService {
     return newUser;
   }
 
-  updateUser(
-    id: number,
-    updatedUser: {
-      name?: string;
-      email?: string;
-      role?: 'INTERN' | 'ADMIN' | 'USER' | 'ENGINEER';
-    },
-  ) {
+  updateUser(id: number, updatedUser: UpdateUserDto) {
     this.users = this.users.map((user) => {
       if (user.id === id) {
         return { ...user, ...updatedUser };
